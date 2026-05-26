@@ -106,6 +106,7 @@ public class DataSeeder implements CommandLineRunner {
             inventory.setProduct(product);
             inventory.setStore(store);
             inventory.setQuantity(10 + random.nextInt(90));
+            inventory.setLowStockThreshold(20 + random.nextInt(15)); // Set threshold between 20 and 35
             inventoryRepository.save(inventory);
         }
 

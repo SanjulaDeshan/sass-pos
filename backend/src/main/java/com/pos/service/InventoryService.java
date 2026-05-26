@@ -17,4 +17,6 @@ public interface InventoryService {
     InventoryDTO getInventoryByProductIdAndStoreId(Long productId, Long storeId);
 
     List<InventoryDTO> getInventoryByStoreId(Long storeId);
+
+    List<InventoryDTO> getLowStockInventory(Long storeId);
 }

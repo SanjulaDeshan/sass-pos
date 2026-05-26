@@ -25,6 +25,74 @@ export default function POSPage() {
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [paymentType, setPaymentType] = useState('CASH');
   const [loading, setLoading] = useState(true);
+  const [amountTendered, setAmountTendered] = useState('');
+  const [transactionComplete, setTransactionComplete] = useState(false);
+  const [lastOrder, setLastOrder] = useState(null);
+  const [receiptData, setReceiptData] = useState(null);
+
+  const handlePrint = (dataToPrint) => {
+    setReceiptData(dataToPrint);
+    setTimeout(() => {
+      const receiptElement = document.getElementById('printable-receipt');
+      if (!receiptElement) return;
+
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+      
+      const pri = iframe.contentWindow;
+      pri.document.open();
+      pri.document.write(`
+        <html>
+          <head>
+            <title>Receipt</title>
+            <style>
+              @page { margin: 0; }
+              body { 
+                margin: 0; 
+                padding: 10px; 
+                width: 75mm; 
+                font-family: monospace; 
+                font-size: 12px; 
+                color: black; 
+              }
+              table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+              .text-center { text-align: center; }
+              .text-right { text-align: right; }
+              .flex { display: flex; }
+              .justify-between { justify-content: space-between; }
+              .font-bold { font-weight: bold; }
+              .border-t { border-top: 1px dashed black; }
+              .border-b { border-bottom: 1px dashed black; }
+              .py-2 { padding-top: 8px; padding-bottom: 8px; }
+              .py-1 { padding-top: 4px; padding-bottom: 4px; }
+              .mb-4 { margin-bottom: 16px; }
+              .mb-2 { margin-bottom: 8px; }
+              .mt-6 { margin-top: 24px; }
+              .mt-2 { margin-top: 8px; }
+              .space-y-1 > * + * { margin-top: 4px; }
+              .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 35mm; display: inline-block;}
+            </style>
+          </head>
+          <body>
+            ${receiptElement.innerHTML}
+          </body>
+        </html>
+      `);
+      pri.document.close();
+      
+      // Wait for content to load before printing
+      setTimeout(() => {
+        pri.focus();
+        pri.print();
+        // Cleanup after print dialog closes
+        setTimeout(() => {
+          document.body.removeChild(iframe);
+        }, 1000);
+      }, 100);
+
+    }, 100);
+  };
 
   useEffect(() => {
     loadStoreAndProducts();
@@ -174,11 +242,19 @@ export default function POSPage() {
         description: "Order created successfully!",
       });
 
+      setLastOrder({
+        ...orderData,
+        id: response.data?.id || 'N/A',
+        cartDetails: [...cart],
+        storeDetails: store,
+        amountTendered: parseFloat(amountTendered) || totalAmount,
+        changeDue: (parseFloat(amountTendered) || totalAmount) - totalAmount
+      });
+
       // Clear cart
       setCart([]);
       setSelectedCustomer(null);
-      setPaymentDialogOpen(false);
-      setPaymentType('CASH');
+      setTransactionComplete(true);
 
       // Reload products to update inventory
       loadStoreAndProducts();
@@ -288,8 +364,21 @@ export default function POSPage() {
       {/* Cart */}
       <div className="flex flex-col space-y-4">
         <Card className="flex-1 flex flex-col">
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Cart</CardTitle>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => handlePrint({
+                isProforma: true,
+                cartDetails: [...cart],
+                storeDetails: store,
+                totalAmount: getTotal()
+              })} 
+              disabled={cart.length === 0}
+            >
+              Print Bill
+            </Button>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col">
             {/* Customer Selection */}
@@ -395,56 +484,150 @@ export default function POSPage() {
       </div>
 
       {/* Payment Dialog */}
-      <Dialog open={paymentDialogOpen} onOpenChange={setPaymentDialogOpen}>
+      <Dialog open={paymentDialogOpen} onOpenChange={(open) => {
+        if (!open) {
+           setPaymentDialogOpen(false);
+           setTransactionComplete(false);
+           setAmountTendered('');
+        }
+      }}>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Select Payment Method</DialogTitle>
-            <DialogDescription>Choose how the customer will pay</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <Select value={paymentType} onValueChange={setPaymentType}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="CASH">
-                  <div className="flex items-center gap-2">
-                    <DollarSign className="h-4 w-4" />
-                    Cash
+          {!transactionComplete ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Cash Payment</DialogTitle>
+                <DialogDescription>Enter the cash amount tendered by the customer</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div className="p-4 bg-gray-50 rounded-lg space-y-2">
+                  <div className="flex justify-between text-lg font-bold">
+                    <span>Total Amount:</span>
+                    <span>${getTotal().toFixed(2)}</span>
                   </div>
-                </SelectItem>
-                <SelectItem value="UPI">
-                  <div className="flex items-center gap-2">
-                    <Smartphone className="h-4 w-4" />
-                    UPI
+                  <div className="flex items-center justify-between pt-2">
+                    <span>Cash Tendered:</span>
+                    <div className="relative w-32">
+                      <DollarSign className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        type="number"
+                        placeholder="0.00"
+                        value={amountTendered}
+                        onChange={(e) => setAmountTendered(e.target.value)}
+                        className="pl-8 text-right"
+                      />
+                    </div>
                   </div>
-                </SelectItem>
-                <SelectItem value="CARD">
-                  <div className="flex items-center gap-2">
-                    <CreditCard className="h-4 w-4" />
-                    Card
-                  </div>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-
-            <div className="p-4 bg-gray-50 rounded-lg">
-              <div className="flex justify-between text-lg font-bold">
-                <span>Total Amount:</span>
-                <span>${getTotal().toFixed(2)}</span>
+                  {parseFloat(amountTendered) > 0 && (
+                    <div className="flex justify-between text-lg font-bold text-emerald-600 pt-2 border-t">
+                      <span>Change Due:</span>
+                      <span>${(parseFloat(amountTendered) - getTotal()).toFixed(2)}</span>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPaymentDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={processPayment}>
-              Process Payment
-            </Button>
-          </DialogFooter>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setPaymentDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={processPayment} 
+                  disabled={parseFloat(amountTendered) < getTotal() || !amountTendered}
+                >
+                  Process Payment
+                </Button>
+              </DialogFooter>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-emerald-600">Transaction Complete!</DialogTitle>
+                <DialogDescription>Order has been processed successfully.</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 text-center py-4">
+                <div className="text-4xl font-bold mb-2 text-emerald-600">
+                  ${lastOrder?.changeDue?.toFixed(2)}
+                </div>
+                <div className="text-muted-foreground">Change to return</div>
+              </div>
+              <DialogFooter className="sm:justify-between">
+                <Button variant="outline" onClick={() => {
+                  setPaymentDialogOpen(false);
+                  setTransactionComplete(false);
+                  setAmountTendered('');
+                }}>
+                  New Sale
+                </Button>
+                <Button onClick={() => handlePrint({
+                    isProforma: false,
+                    cartDetails: lastOrder.cartDetails,
+                    storeDetails: lastOrder.storeDetails,
+                    totalAmount: lastOrder.totalAmount,
+                    amountTendered: lastOrder.amountTendered,
+                    changeDue: lastOrder.changeDue,
+                    orderId: lastOrder.id
+                })}>
+                  Print Receipt
+                </Button>
+              </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
+
+      {/* Hidden Printable Receipt */}
+      {receiptData && (
+        <div id="printable-receipt" className="hidden">
+          <div className="text-center mb-4">
+            <h2 className="font-bold text-lg">{receiptData.storeDetails?.brand || "Store"}</h2>
+            <div>{receiptData.storeDetails?.contact?.address}</div>
+            <div>{receiptData.storeDetails?.contact?.phone}</div>
+            <div className="mt-2 font-bold">{receiptData.isProforma ? "*** PROFORMA BILL ***" : "*** RECEIPT ***"}</div>
+            {!receiptData.isProforma && <div className="text-sm">Order ID: {receiptData.orderId}</div>}
+            <div className="text-sm">{new Date().toLocaleString()}</div>
+          </div>
+          <div className="border-t border-b border-dashed border-black py-2 mb-2">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left">
+                  <th>Item</th>
+                  <th className="text-center">Qty</th>
+                  <th className="text-right">Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {receiptData.cartDetails?.map((item, idx) => (
+                  <tr key={idx}>
+                    <td className="py-1 max-w-[40mm] truncate pr-1">{item.product.name}</td>
+                    <td className="py-1 text-center">{item.quantity}</td>
+                    <td className="py-1 text-right">${(item.price * item.quantity).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="space-y-1 text-sm font-bold">
+            <div className="flex justify-between">
+              <span>TOTAL</span>
+              <span>${receiptData.totalAmount?.toFixed(2)}</span>
+            </div>
+            {!receiptData.isProforma && (
+              <>
+                <div className="flex justify-between font-normal">
+                  <span>CASH TENDERED</span>
+                  <span>${receiptData.amountTendered?.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>CHANGE DUE</span>
+                  <span>${receiptData.changeDue?.toFixed(2)}</span>
+                </div>
+              </>
+            )}
+          </div>
+          <div className="text-center mt-6 text-sm">
+            Thank you for shopping with us!
+          </div>
+        </div>
+      )}
     </div>
   );
 }

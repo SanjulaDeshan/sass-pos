@@ -28,6 +28,9 @@ public class Inventory {
     @Column(nullable = false)
     private Integer quantity;
 
+    @Column(nullable = false)
+    private Integer lowStockThreshold = 10;
+
     private LocalDateTime lastUpdate;
 
     @PrePersist

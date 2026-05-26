@@ -46,6 +46,9 @@ public class InventoryServiceImpl implements InventoryService {
         );
 
         inventory.setQuantity(inventoryDTO.getQuantity());
+        if (inventoryDTO.getLowStockThreshold() != null) {
+            inventory.setLowStockThreshold(inventoryDTO.getLowStockThreshold());
+        }
         Inventory updatedInventory = inventoryRepository.save(inventory);
         return InventoryMapper.toDTO(updatedInventory);
     }
@@ -78,6 +81,13 @@ public class InventoryServiceImpl implements InventoryService {
     @Override
     public List<InventoryDTO> getInventoryByStoreId(Long storeId) {
         return inventoryRepository.findByStoreId(storeId).stream()
+                .map(InventoryMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    public List<InventoryDTO> getLowStockInventory(Long storeId) {
+        return inventoryRepository.findByStoreId(storeId).stream()
+                .filter(inv -> inv.getQuantity() <= (inv.getLowStockThreshold() != null ? inv.getLowStockThreshold() : 10))
                 .map(InventoryMapper::toDTO)
                 .collect(Collectors.toList());
     }

@@ -61,4 +61,10 @@ public class InventoryController {
             @PathVariable Long productId) {
         return ResponseEntity.ok(inventoryService.getInventoryByProductIdAndStoreId(productId, storeId));
     }
+
+    @GetMapping("/store/{storeId}/low-stock")
+    @Operation(summary = "Get low stock inventory for a store")
+    public ResponseEntity<List<InventoryDTO>> getLowStockInventory(@PathVariable Long storeId) {
+        return ResponseEntity.ok(inventoryService.getLowStockInventory(storeId));
+    }
 }

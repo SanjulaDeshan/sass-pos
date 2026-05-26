@@ -22,6 +22,7 @@ export default function InventoryPage() {
   const [formData, setFormData] = useState({
     productId: '',
     quantity: '',
+    lowStockThreshold: 10,
   });
 
   useEffect(() => {
@@ -77,12 +78,14 @@ export default function InventoryPage() {
       setFormData({
         productId: inv.product?.id || inv.productId || '',
         quantity: inv.quantity || '',
+        lowStockThreshold: inv.lowStockThreshold || 10,
       });
     } else {
       setEditingInventory(null);
       setFormData({
         productId: '',
         quantity: '',
+        lowStockThreshold: 10,
       });
     }
     setDialogOpen(true);
@@ -104,6 +107,7 @@ export default function InventoryPage() {
         storeId: store.id,
         productId: parseInt(formData.productId),
         quantity: parseInt(formData.quantity),
+        lowStockThreshold: parseInt(formData.lowStockThreshold),
       };
 
       if (editingInventory) {
@@ -202,12 +206,16 @@ export default function InventoryPage() {
                   <p className="text-sm text-muted-foreground mt-1">
                     SKU: {inv.product?.sku || 'N/A'}
                   </p>
-                  <div className="mt-2">
-                    <span className={`text-2xl font-bold ${inv.quantity <= 10 ? 'text-destructive' : 'text-primary'
-                      }`}>
-                      {inv.quantity}
-                    </span>
-                    <span className="text-sm text-muted-foreground ml-2">units</span>
+                  <div className="mt-2 flex items-baseline justify-between">
+                    <div>
+                      <span className={`text-2xl font-bold ${inv.quantity <= (inv.lowStockThreshold || 10) ? 'text-destructive' : 'text-primary'}`}>
+                        {inv.quantity}
+                      </span>
+                      <span className="text-sm text-muted-foreground ml-2">units in stock</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-md">
+                      Threshold: {inv.lowStockThreshold || 10}
+                    </div>
                   </div>
                 </div>
                 <div className="flex gap-1">
@@ -262,16 +270,29 @@ export default function InventoryPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="quantity">Quantity *</Label>
-              <Input
-                id="quantity"
-                type="number"
-                value={formData.quantity}
-                onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
-                required
-                min="0"
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="quantity">Quantity *</Label>
+                <Input
+                  id="quantity"
+                  type="number"
+                  value={formData.quantity}
+                  onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
+                  required
+                  min="0"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="lowStockThreshold">Low Stock Threshold</Label>
+                <Input
+                  id="lowStockThreshold"
+                  type="number"
+                  value={formData.lowStockThreshold}
+                  onChange={(e) => setFormData({ ...formData, lowStockThreshold: e.target.value })}
+                  required
+                  min="0"
+                />
+              </div>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>

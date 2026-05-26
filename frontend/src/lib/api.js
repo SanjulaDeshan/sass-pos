@@ -89,6 +89,7 @@ export const inventoryAPI = {
   getById: (id) => api.get(`/api/inventories/${id}`),
   getByStore: (storeId) => api.get(`/api/inventories/store/${storeId}`),
   getByProductAndStore: (storeId, productId) => api.get(`/api/inventories/store/${storeId}/product/${productId}`),
+  getLowStock: (storeId) => api.get(`/api/inventories/store/${storeId}/low-stock`),
   update: (id, inventoryData) => api.put(`/api/inventories/${id}`, inventoryData),
   delete: (id) => api.delete(`/api/inventories/${id}`),
 };
@@ -174,6 +175,11 @@ export const analyticsAPI = {
   getTopProducts: (storeId, limit = 10) => api.get(`/api/analytics/top-products/${storeId}`, { params: { limit } }),
   getOrderStats: (storeId) => api.get(`/api/analytics/order-stats/${storeId}`),
   getHourlySales: (storeId) => api.get(`/api/analytics/hourly-sales/${storeId}`),
+};
+
+export const reportAPI = {
+  getPMix: (storeId, startDate, endDate) => api.get(`/api/reports/pmix/${storeId}`, { params: { startDate, endDate } }),
+  getSalesSummary: (storeId, startDate, endDate) => api.get(`/api/reports/sales-summary/${storeId}`, { params: { startDate, endDate } }),
 };
 
 export default api;

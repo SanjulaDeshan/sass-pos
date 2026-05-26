@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { analyticsAPI, storeAPI, orderAPI } from '../lib/api';
+import { analyticsAPI, storeAPI, orderAPI, inventoryAPI } from '../lib/api';
 import {
   DollarSign,
   ShoppingCart,
@@ -11,6 +11,7 @@ import {
   ArrowDownRight,
   BarChart3,
   Activity,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -99,6 +100,7 @@ export default function Dashboard() {
   const [hourlySales, setHourlySales] = useState([]);
   const [orderStats, setOrderStats] = useState(null);
   const [recentOrders, setRecentOrders] = useState([]);
+  const [lowStockItems, setLowStockItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -125,13 +127,14 @@ export default function Dashboard() {
     const fetchAnalytics = async () => {
       setLoading(true);
       try {
-        const [summaryRes, trendRes, topRes, hourlyRes, statsRes, recentRes] = await Promise.all([
+        const [summaryRes, trendRes, topRes, hourlyRes, statsRes, recentRes, lowStockRes] = await Promise.all([
           analyticsAPI.getDashboardSummary(storeId),
           analyticsAPI.getRevenueTrend(storeId, 14),
           analyticsAPI.getTopProducts(storeId, 6),
           analyticsAPI.getHourlySales(storeId),
           analyticsAPI.getOrderStats(storeId),
           orderAPI.getRecentByStore(storeId),
+          inventoryAPI.getLowStock(storeId),
         ]);
         setSummary(summaryRes.data);
         setRevenueTrend(trendRes.data);
@@ -139,6 +142,7 @@ export default function Dashboard() {
         setHourlySales(hourlyRes.data);
         setOrderStats(statsRes.data);
         setRecentOrders(recentRes.data || []);
+        setLowStockItems(lowStockRes.data || []);
       } catch (e) {
         console.error('Error loading analytics:', e);
       } finally {
@@ -365,26 +369,52 @@ export default function Dashboard() {
         </ChartCard>
       </div>
 
-      {/* Summary Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-6 text-center">
-          <p className="text-3xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
-            {formatCurrency(summary?.totalRevenue)}
-          </p>
-          <p className="text-sm text-muted-foreground mt-1">Total Revenue</p>
+      {/* Summary Stats & Low Stock */}
+      <div className="grid grid-cols-1 xl:grid-cols-4 gap-4">
+        <div className="xl:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-6 text-center h-full flex flex-col justify-center">
+            <p className="text-3xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+              {formatCurrency(summary?.totalRevenue)}
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">Total Revenue</p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-6 text-center h-full flex flex-col justify-center">
+            <p className="text-3xl font-bold bg-gradient-to-r from-sky-400 to-blue-400 bg-clip-text text-transparent">
+              {summary?.totalOrders || 0}
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">Total Orders</p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-6 text-center h-full flex flex-col justify-center">
+            <p className="text-3xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">
+              {formatCurrency(summary?.avgOrderValue)}
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">Avg Order Value</p>
+          </div>
         </div>
-        <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-6 text-center">
-          <p className="text-3xl font-bold bg-gradient-to-r from-sky-400 to-blue-400 bg-clip-text text-transparent">
-            {summary?.totalOrders || 0}
-          </p>
-          <p className="text-sm text-muted-foreground mt-1">Total Orders</p>
-        </div>
-        <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-6 text-center">
-          <p className="text-3xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">
-            {formatCurrency(summary?.avgOrderValue)}
-          </p>
-          <p className="text-sm text-muted-foreground mt-1">Avg Order Value</p>
-        </div>
+
+        <ChartCard title="Low Stock Alerts" subtitle="Needs reordering" icon={AlertTriangle} className="border-destructive/20 bg-destructive/5">
+          <div className="space-y-3 h-48 overflow-y-auto pr-2 scrollbar-thin">
+            {lowStockItems.length > 0 ? lowStockItems.map((item) => (
+              <div key={item.id} className="flex flex-col gap-1 p-2 rounded-lg bg-background border border-border">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-medium truncate max-w-[140px]">{item.product?.name}</p>
+                  <span className="text-xs font-bold text-destructive bg-destructive/10 px-2 py-0.5 rounded-full">
+                    {item.quantity} left
+                  </span>
+                </div>
+                <p className="text-[10px] text-muted-foreground">Threshold: {item.lowStockThreshold || 10}</p>
+              </div>
+            )) : (
+              <div className="h-full flex flex-col items-center justify-center text-center">
+                <div className="h-10 w-10 rounded-full bg-emerald-500/10 flex items-center justify-center mb-2">
+                  <Package className="h-5 w-5 text-emerald-500" />
+                </div>
+                <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">All Stock Good!</p>
+                <p className="text-xs text-muted-foreground">No low inventory.</p>
+              </div>
+            )}
+          </div>
+        </ChartCard>
       </div>
     </div>
   );

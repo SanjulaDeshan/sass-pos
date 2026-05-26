@@ -14,6 +14,7 @@ public class InventoryMapper {
                 .productId(inventory.getProduct() != null ? inventory.getProduct().getId() : null)
                 .product(inventory.getProduct() != null ? ProductMapper.toDTO(inventory.getProduct()) : null)
                 .quantity(inventory.getQuantity())
+                .lowStockThreshold(inventory.getLowStockThreshold())
                 .build();
     }
 
@@ -22,6 +23,7 @@ public class InventoryMapper {
                 .store(store)
                 .product(product)
                 .quantity(inventoryDTO.getQuantity())
+                .lowStockThreshold(inventoryDTO.getLowStockThreshold() != null ? inventoryDTO.getLowStockThreshold() : 10)
                 .build();
     }
 }

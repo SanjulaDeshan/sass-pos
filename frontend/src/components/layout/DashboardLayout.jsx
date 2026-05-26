@@ -1,4 +1,6 @@
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { storeAPI, inventoryAPI } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/button';
 import {
@@ -15,8 +17,9 @@ import {
   LogOut,
   Menu,
   X,
+  Bell,
+  BarChart4,
 } from 'lucide-react';
-import { useState } from 'react';
 import { cn } from '../../lib/utils';
 import { ModeToggle } from '../mode-toggle';
 
@@ -29,6 +32,7 @@ const navigation = [
   { name: 'Employees', href: '/employees', icon: UserCog },
   { name: 'Inventory', href: '/inventory', icon: Boxes },
   { name: 'Shift Reports', href: '/shift-reports', icon: FileText },
+  { name: 'Reports', href: '/reports', icon: BarChart4 },
   { name: 'Refunds', href: '/refunds', icon: RotateCcw },
   { name: 'Store Settings', href: '/store-settings', icon: Settings },
 ];
@@ -38,6 +42,44 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [lowStockItems, setLowStockItems] = useState([]);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const notifRef = useRef(null);
+
+  useEffect(() => {
+    const fetchLowStock = async () => {
+      try {
+        let res;
+        if (user?.role === 'ROLE_OWNER') {
+          res = await storeAPI.getByAdmin();
+        } else {
+          res = await storeAPI.getByEmployee();
+        }
+        if (res.data?.id) {
+          const invRes = await inventoryAPI.getLowStock(res.data.id);
+          setLowStockItems(invRes.data || []);
+        }
+      } catch (e) {
+        console.error('Error fetching low stock:', e);
+      }
+    };
+    
+    if (user) {
+      fetchLowStock();
+      const interval = setInterval(fetchLowStock, 60000); // Poll every minute
+      return () => clearInterval(interval);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (notifRef.current && !notifRef.current.contains(event.target)) {
+        setShowNotifications(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -169,7 +211,48 @@ export default function DashboardLayout() {
                 </h2>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3">
+              <div className="relative" ref={notifRef}>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="relative rounded-xl text-muted-foreground hover:text-foreground"
+                  onClick={() => setShowNotifications(!showNotifications)}
+                >
+                  <Bell className="h-5 w-5" />
+                  {lowStockItems.length > 0 && (
+                    <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-destructive border-2 border-background"></span>
+                  )}
+                </Button>
+                {showNotifications && (
+                  <div className="absolute right-0 mt-2 w-80 bg-card border border-border rounded-xl shadow-lg overflow-hidden z-50 animate-in slide-in-from-top-2">
+                    <div className="p-3 border-b border-border bg-muted/50">
+                      <h3 className="font-semibold text-sm">Notifications</h3>
+                    </div>
+                    <div className="max-h-64 overflow-y-auto">
+                      {lowStockItems.length > 0 ? (
+                        lowStockItems.map(item => (
+                          <div key={item.id} className="p-3 border-b border-border hover:bg-muted/30 transition-colors flex items-start gap-3 cursor-pointer" onClick={() => { navigate('/inventory'); setShowNotifications(false); }}>
+                            <div className="h-8 w-8 rounded-full bg-destructive/10 flex items-center justify-center flex-shrink-0">
+                              <Package className="h-4 w-4 text-destructive" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium">{item.product?.name}</p>
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                Low stock alert: {item.quantity} units remaining (Threshold: {item.lowStockThreshold || 10})
+                              </p>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="p-4 text-center text-sm text-muted-foreground">
+                          No new notifications
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
               <ModeToggle />
               <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-accent/50 border border-border">
                 <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
