@@ -99,23 +99,23 @@ export default function DashboardLayout() {
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed top-0 left-0 z-50 h-full w-72 transform transition-all duration-300 ease-in-out lg:translate-x-0",
-          "bg-card border-r border-border",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          "fixed top-4 left-4 bottom-4 z-50 w-64 transform transition-all duration-300 ease-in-out lg:translate-x-0 rounded-3xl",
+          "bg-card/40 backdrop-blur-2xl border border-white/10 shadow-2xl overflow-hidden",
+          sidebarOpen ? "translate-x-0" : "-translate-x-[120%]"
         )}
       >
         <div className="flex flex-col h-full">
           {/* Brand */}
           <div className="flex items-center justify-between px-6 py-5 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 overflow-hidden">
+              <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center shadow-lg shadow-primary/30 overflow-hidden">
                 <img src="/pos-logo.png" alt="Logo" className="h-full w-full object-cover" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-foreground">
+                <h1 className="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-400">
                   SaaS POS
                 </h1>
-                <p className="text-[10px] text-muted-foreground font-medium tracking-wider uppercase">SaaS Platform</p>
+                <p className="text-[10px] text-muted-foreground font-semibold tracking-widest uppercase">Smart Retail</p>
               </div>
             </div>
             <Button
@@ -141,15 +141,16 @@ export default function DashboardLayout() {
                     setSidebarOpen(false);
                   }}
                   className={cn(
-                    "w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group",
+                    "w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all duration-300 group relative overflow-hidden",
                     isActive
-                      ? "bg-primary/10 text-primary border border-primary/20"
-                      : "text-muted-foreground hover:text-foreground hover:bg-accent"
+                      ? "text-white bg-primary/90 shadow-lg shadow-primary/20"
+                      : "text-muted-foreground hover:text-foreground hover:bg-white/5"
                   )}
                 >
+                  {isActive && <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] animate-[shimmer_2s_infinite]" />}
                   <Icon className={cn(
-                    "h-5 w-5 transition-colors",
-                    isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                    "h-5 w-5 transition-transform duration-300 relative z-10",
+                    isActive ? "text-white scale-110" : "group-hover:scale-110 group-hover:text-primary"
                   )} />
                   <span>{item.name}</span>
                   {isActive && (
@@ -161,11 +162,11 @@ export default function DashboardLayout() {
           </nav>
 
           {/* User Section */}
-          <div className="p-4 border-t border-border">
-            <div className="mb-3 px-4 py-3 rounded-xl bg-accent/50 border border-border cursor-pointer hover:bg-accent transition-colors"
+          <div className="p-4 border-t border-white/5">
+            <div className="mb-3 px-4 py-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition-all duration-300 group"
               onClick={() => navigate('/profile-settings')}>
               <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-xs font-bold text-white overflow-hidden">
+                <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-xs font-bold text-white overflow-hidden shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
                   {user?.profileImage ? (
                     <img src={user.profileImage} alt={user.fullName} className="h-full w-full object-cover" />
                   ) : (
@@ -192,10 +193,10 @@ export default function DashboardLayout() {
       </aside>
 
       {/* Main content */}
-      <div className="lg:pl-72 transition-all duration-300">
+      <div className="lg:pl-72 transition-all duration-300 flex flex-col min-h-screen">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border">
-          <div className="flex items-center justify-between px-4 lg:px-8 py-4">
+        <header className="sticky top-4 mx-4 lg:mx-8 z-30 bg-background/50 backdrop-blur-xl border border-white/10 rounded-2xl shadow-lg mt-4 animate-slide-up">
+          <div className="flex items-center justify-between px-4 lg:px-6 py-3">
             <div className="flex items-center gap-4">
               <Button
                 variant="ghost"
@@ -263,7 +264,7 @@ export default function DashboardLayout() {
         </header>
 
         {/* Page content */}
-        <main className="p-4 lg:p-8">
+        <main className="flex-1 p-4 lg:p-8 animate-fade-in">
           <Outlet />
         </main>
       </div>

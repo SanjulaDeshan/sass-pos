@@ -282,6 +282,8 @@ export default function ProductsPage() {
             </DialogTitle>
             <DialogDescription>
               {editingProduct ? 'Update product information' : 'Add a new product to your catalog'}
+              <br />
+              <span className="text-primary mt-2 inline-block">Note: You can configure the low stock threshold for this product in the Inventory tab after creating it.</span>
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">

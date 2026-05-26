@@ -311,23 +311,23 @@ export default function POSPage() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[calc(100vh-8rem)]">
       {/* Product Selection */}
       <div className="lg:col-span-2 flex flex-col space-y-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Products</CardTitle>
+        <Card className="bg-card/40 backdrop-blur-2xl border-white/10 rounded-3xl shadow-xl overflow-hidden">
+          <CardHeader className="border-b border-white/5 bg-white/5">
+            <CardTitle className="text-2xl">Products</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex gap-2">
+            <div className="flex gap-4 mb-6">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search products..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 h-11 bg-background/50 backdrop-blur-sm border-white/10"
                 />
               </div>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger className="w-[200px] h-11 bg-background/50 backdrop-blur-sm border-white/10">
                   <SelectValue placeholder="Category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -341,20 +341,23 @@ export default function POSPage() {
               </Select>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-[500px] overflow-y-auto">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-h-[500px] overflow-y-auto pr-2 pb-4">
               {filteredProducts.map((product) => (
                 <button
                   key={product.id}
                   onClick={() => addToCart(product)}
-                  className="p-3 border rounded-lg hover:bg-gray-50 text-left transition-colors"
+                  className="relative p-4 rounded-2xl text-left transition-all duration-300 bg-white/5 border border-white/10 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1 group overflow-hidden"
                 >
-                  <div className="font-medium text-sm">{product.name}</div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    ${product.sellingPrice || product.mrp || 0}
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <div className="relative z-10">
+                    <div className="font-semibold text-base mb-1 text-foreground line-clamp-2">{product.name}</div>
+                    <div className="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-400">
+                      ${product.sellingPrice || product.mrp || 0}
+                    </div>
+                    {product.sku && (
+                      <div className="text-xs text-muted-foreground mt-2 px-2 py-1 bg-white/5 rounded-md inline-block">SKU: {product.sku}</div>
+                    )}
                   </div>
-                  {product.sku && (
-                    <div className="text-xs text-muted-foreground">SKU: {product.sku}</div>
-                  )}
                 </button>
               ))}
             </div>
@@ -364,9 +367,9 @@ export default function POSPage() {
 
       {/* Cart */}
       <div className="flex flex-col space-y-4">
-        <Card className="flex-1 flex flex-col">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Cart</CardTitle>
+        <Card className="flex-1 flex flex-col bg-card/60 backdrop-blur-2xl border-white/10 rounded-3xl shadow-2xl overflow-hidden animate-slide-up">
+          <CardHeader className="flex flex-row items-center justify-between border-b border-white/5 bg-white/5">
+            <CardTitle className="text-xl">Current Cart</CardTitle>
             <Button 
               variant="outline" 
               size="sm" 
@@ -427,10 +430,10 @@ export default function POSPage() {
                 </p>
               ) : (
                 cart.map((item) => (
-                  <div key={item.product.id} className="flex items-center justify-between p-2 border rounded-lg">
+                  <div key={item.product.id} className="flex items-center justify-between p-3 border border-white/5 rounded-2xl bg-white/5 hover:bg-white/10 transition-colors">
                     <div className="flex-1">
-                      <div className="font-medium text-sm">{item.product.name}</div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="font-medium text-sm text-foreground">{item.product.name}</div>
+                      <div className="text-xs text-primary font-medium mt-0.5">
                         ${item.price} × {item.quantity} = ${(item.price * item.quantity).toFixed(2)}
                       </div>
                     </div>
@@ -467,13 +470,15 @@ export default function POSPage() {
             </div>
 
             {/* Total */}
-            <div className="border-t pt-4 space-y-2">
-              <div className="flex justify-between text-lg font-bold">
-                <span>Total:</span>
-                <span>${getTotal().toFixed(2)}</span>
+            <div className="border-t border-white/10 pt-4 space-y-4 bg-white/5 p-4 rounded-2xl mb-4 mx-4">
+              <div className="flex justify-between items-center text-xl font-bold">
+                <span className="text-muted-foreground">Total:</span>
+                <span className="text-3xl bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-400">
+                  ${getTotal().toFixed(2)}
+                </span>
               </div>
               <Button
-                className="w-full"
+                className="w-full h-12 text-lg rounded-xl shadow-lg shadow-primary/20 hover:scale-[1.02] transition-transform"
                 onClick={handleCheckout}
                 disabled={cart.length === 0}
               >
@@ -519,7 +524,7 @@ export default function POSPage() {
                   </Button>
                 </div>
 
-                <div className="p-4 bg-gray-50 rounded-lg space-y-2">
+                <div className="p-4 bg-muted/50 dark:bg-white/5 rounded-2xl space-y-2 border border-border">
                   <div className="flex justify-between text-lg font-bold">
                     <span>Total Amount:</span>
                     <span>${getTotal().toFixed(2)}</span>

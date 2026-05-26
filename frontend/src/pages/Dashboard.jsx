@@ -29,7 +29,7 @@ import {
   Legend,
 } from 'recharts';
 
-const CHART_COLORS = ['#34d399', '#2dd4bf', '#38bdf8', '#818cf8', '#f472b6', '#fb7185'];
+const CHART_COLORS = ['#9b51e0', '#7c3aed', '#6366f1', '#ec4899', '#8b5cf6', '#d946ef'];
 
 function KPICard({ title, value, icon: Icon, gradient, trend, trendLabel }) {
   return (
@@ -172,38 +172,38 @@ export default function Dashboard() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Welcome */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">
-          Welcome back, <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">{user?.fullName?.split(' ')[0]}</span>
+      <div className="animate-slide-up">
+        <h1 className="text-3xl font-bold text-foreground">
+          Welcome back, <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary to-fuchsia-400">{user?.fullName?.split(' ')[0]}</span>
         </h1>
         <p className="text-sm text-muted-foreground mt-1">Here's what's happening with your store today</p>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 animate-slide-up" style={{ animationDelay: '100ms' }}>
         <KPICard
           title="Today's Revenue"
           value={formatCurrency(summary?.todayRevenue)}
           icon={DollarSign}
-          gradient="from-emerald-500 to-teal-600"
+          gradient="from-primary to-fuchsia-600"
         />
         <KPICard
           title="Today's Orders"
           value={summary?.todayOrders || 0}
           icon={ShoppingCart}
-          gradient="from-sky-500 to-blue-600"
+          gradient="from-indigo-500 to-purple-600"
         />
         <KPICard
           title="Total Customers"
           value={summary?.totalCustomers || 0}
           icon={Users}
-          gradient="from-amber-500 to-orange-600"
+          gradient="from-violet-500 to-fuchsia-600"
         />
         <KPICard
           title="Total Products"
           value={summary?.totalProducts || 0}
           icon={Package}
-          gradient="from-rose-500 to-pink-600"
+          gradient="from-pink-500 to-rose-600"
         />
       </div>
 
@@ -221,8 +221,8 @@ export default function Dashboard() {
               <AreaChart data={revenueTrend} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#10b981" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -249,11 +249,11 @@ export default function Dashboard() {
                 <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#10b981"
+                  stroke="hsl(var(--primary))"
                   strokeWidth={2.5}
                   fill="url(#colorRevenue)"
                   dot={false}
-                  activeDot={{ r: 5, fill: '#10b981', stroke: '#064e3b', strokeWidth: 2 }}
+                  activeDot={{ r: 5, fill: 'hsl(var(--primary))', stroke: '#fff', strokeWidth: 2 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -372,23 +372,23 @@ export default function Dashboard() {
       {/* Summary Stats & Low Stock */}
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-4">
         <div className="xl:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-6 text-center h-full flex flex-col justify-center">
-            <p className="text-3xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+          <div className="rounded-3xl border border-white/10 bg-card/50 backdrop-blur-sm p-6 text-center h-full flex flex-col justify-center shadow-lg transition-transform hover:scale-105">
+            <p className="text-4xl font-bold bg-gradient-to-r from-primary to-fuchsia-400 bg-clip-text text-transparent">
               {formatCurrency(summary?.totalRevenue)}
             </p>
-            <p className="text-sm text-muted-foreground mt-1">Total Revenue</p>
+            <p className="text-sm text-muted-foreground mt-2 font-medium">Total Revenue</p>
           </div>
-          <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-6 text-center h-full flex flex-col justify-center">
-            <p className="text-3xl font-bold bg-gradient-to-r from-sky-400 to-blue-400 bg-clip-text text-transparent">
+          <div className="rounded-3xl border border-white/10 bg-card/50 backdrop-blur-sm p-6 text-center h-full flex flex-col justify-center shadow-lg transition-transform hover:scale-105">
+            <p className="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
               {summary?.totalOrders || 0}
             </p>
-            <p className="text-sm text-muted-foreground mt-1">Total Orders</p>
+            <p className="text-sm text-muted-foreground mt-2 font-medium">Total Orders</p>
           </div>
-          <div className="rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-6 text-center h-full flex flex-col justify-center">
-            <p className="text-3xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">
+          <div className="rounded-3xl border border-white/10 bg-card/50 backdrop-blur-sm p-6 text-center h-full flex flex-col justify-center shadow-lg transition-transform hover:scale-105">
+            <p className="text-4xl font-bold bg-gradient-to-r from-pink-400 to-rose-400 bg-clip-text text-transparent">
               {formatCurrency(summary?.avgOrderValue)}
             </p>
-            <p className="text-sm text-muted-foreground mt-1">Avg Order Value</p>
+            <p className="text-sm text-muted-foreground mt-2 font-medium">Avg Order Value</p>
           </div>
         </div>
 
