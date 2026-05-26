@@ -117,10 +117,10 @@ export default function ReportsPage() {
   }
 
   const tabs = [
-    { id: 'zreport', name: 'Z-Report', icon: FileText },
-    { id: 'pmix', name: 'PMix Report', icon: PieChart },
-    { id: 'sales', name: 'Sales Summary', icon: TrendingUp },
-    { id: 'inventory', name: 'Inventory Valuation', icon: Package },
+    { id: 'zreport', name: 'Z-Report', icon: FileText, desc: "End-of-shift reports detailing cashier performance, total sales, and shift start/end times." },
+    { id: 'pmix', name: 'PMix Report', icon: PieChart, desc: "See exactly which products are driving revenue, including quantity sold and total revenue per item." },
+    { id: 'sales', name: 'Sales Summary', icon: TrendingUp, desc: "View high-level metrics including Gross Sales, Net Sales, Total Orders, and Average Order Value for any date range." },
+    { id: 'inventory', name: 'Inventory Valuation', icon: Package, desc: "Get a snapshot of your current stock levels and their total potential retail value." },
   ];
 
   return (
@@ -145,6 +145,10 @@ export default function ReportsPage() {
             </Button>
           )
         })}
+      </div>
+
+      <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-sm text-emerald-700 dark:text-emerald-300">
+        {tabs.find(t => t.id === activeTab)?.desc}
       </div>
 
       <Card>

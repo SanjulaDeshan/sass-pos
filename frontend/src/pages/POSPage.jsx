@@ -248,7 +248,8 @@ export default function POSPage() {
         cartDetails: [...cart],
         storeDetails: store,
         amountTendered: parseFloat(amountTendered) || totalAmount,
-        changeDue: (parseFloat(amountTendered) || totalAmount) - totalAmount
+        changeDue: paymentType === 'CASH' ? ((parseFloat(amountTendered) || totalAmount) - totalAmount) : 0,
+        paymentType: paymentType
       });
 
       // Clear cart
@@ -495,32 +496,60 @@ export default function POSPage() {
           {!transactionComplete ? (
             <>
               <DialogHeader>
-                <DialogTitle>Cash Payment</DialogTitle>
-                <DialogDescription>Enter the cash amount tendered by the customer</DialogDescription>
+                <DialogTitle>Complete Payment</DialogTitle>
+                <DialogDescription>Select payment method to process the order</DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
+                <div className="flex gap-2">
+                  <Button 
+                    variant={paymentType === 'CASH' ? 'default' : 'outline'} 
+                    className="flex-1" 
+                    onClick={() => setPaymentType('CASH')}
+                  >
+                    <DollarSign className="w-4 h-4 mr-2" />
+                    Cash
+                  </Button>
+                  <Button 
+                    variant={paymentType === 'CARD' ? 'default' : 'outline'} 
+                    className="flex-1" 
+                    onClick={() => { setPaymentType('CARD'); setAmountTendered(''); }}
+                  >
+                    <CreditCard className="w-4 h-4 mr-2" />
+                    Card
+                  </Button>
+                </div>
+
                 <div className="p-4 bg-gray-50 rounded-lg space-y-2">
                   <div className="flex justify-between text-lg font-bold">
                     <span>Total Amount:</span>
                     <span>${getTotal().toFixed(2)}</span>
                   </div>
-                  <div className="flex items-center justify-between pt-2">
-                    <span>Cash Tendered:</span>
-                    <div className="relative w-32">
-                      <DollarSign className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        type="number"
-                        placeholder="0.00"
-                        value={amountTendered}
-                        onChange={(e) => setAmountTendered(e.target.value)}
-                        className="pl-8 text-right"
-                      />
-                    </div>
-                  </div>
-                  {parseFloat(amountTendered) > 0 && (
-                    <div className="flex justify-between text-lg font-bold text-emerald-600 pt-2 border-t">
-                      <span>Change Due:</span>
-                      <span>${(parseFloat(amountTendered) - getTotal()).toFixed(2)}</span>
+                  
+                  {paymentType === 'CASH' ? (
+                    <>
+                      <div className="flex items-center justify-between pt-2">
+                        <span>Cash Tendered:</span>
+                        <div className="relative w-32">
+                          <DollarSign className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <Input
+                            type="number"
+                            placeholder="0.00"
+                            value={amountTendered}
+                            onChange={(e) => setAmountTendered(e.target.value)}
+                            className="pl-8 text-right"
+                          />
+                        </div>
+                      </div>
+                      {parseFloat(amountTendered) > 0 && (
+                        <div className="flex justify-between text-lg font-bold text-emerald-600 pt-2 border-t">
+                          <span>Change Due:</span>
+                          <span>${(parseFloat(amountTendered) - getTotal()).toFixed(2)}</span>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="pt-2 text-center text-sm text-muted-foreground">
+                      Ready to process card payment.
                     </div>
                   )}
                 </div>
@@ -531,7 +560,7 @@ export default function POSPage() {
                 </Button>
                 <Button 
                   onClick={processPayment} 
-                  disabled={parseFloat(amountTendered) < getTotal() || !amountTendered}
+                  disabled={paymentType === 'CASH' && (parseFloat(amountTendered) < getTotal() || !amountTendered)}
                 >
                   Process Payment
                 </Button>
@@ -544,10 +573,18 @@ export default function POSPage() {
                 <DialogDescription>Order has been processed successfully.</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 text-center py-4">
-                <div className="text-4xl font-bold mb-2 text-emerald-600">
-                  ${lastOrder?.changeDue?.toFixed(2)}
-                </div>
-                <div className="text-muted-foreground">Change to return</div>
+                {paymentType === 'CASH' ? (
+                  <>
+                    <div className="text-4xl font-bold mb-2 text-emerald-600">
+                      ${lastOrder?.changeDue?.toFixed(2)}
+                    </div>
+                    <div className="text-muted-foreground">Change to return</div>
+                  </>
+                ) : (
+                  <div className="text-4xl font-bold mb-2 text-emerald-600 flex items-center justify-center">
+                    <CreditCard className="mr-2 h-8 w-8" /> Paid via Card
+                  </div>
+                )}
               </div>
               <DialogFooter className="sm:justify-between">
                 <Button variant="outline" onClick={() => {
@@ -564,6 +601,7 @@ export default function POSPage() {
                     totalAmount: lastOrder.totalAmount,
                     amountTendered: lastOrder.amountTendered,
                     changeDue: lastOrder.changeDue,
+                    paymentType: lastOrder.paymentType,
                     orderId: lastOrder.id
                 })}>
                   Print Receipt
@@ -612,14 +650,22 @@ export default function POSPage() {
             </div>
             {!receiptData.isProforma && (
               <>
-                <div className="flex justify-between font-normal">
-                  <span>CASH TENDERED</span>
-                  <span>${receiptData.amountTendered?.toFixed(2)}</span>
+                <div className="flex justify-between font-normal mt-2">
+                  <span>PAYMENT METHOD</span>
+                  <span>{receiptData.paymentType}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span>CHANGE DUE</span>
-                  <span>${receiptData.changeDue?.toFixed(2)}</span>
-                </div>
+                {receiptData.paymentType === 'CASH' && (
+                  <>
+                    <div className="flex justify-between font-normal">
+                      <span>CASH TENDERED</span>
+                      <span>${receiptData.amountTendered?.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>CHANGE DUE</span>
+                      <span>${receiptData.changeDue?.toFixed(2)}</span>
+                    </div>
+                  </>
+                )}
               </>
             )}
           </div>
