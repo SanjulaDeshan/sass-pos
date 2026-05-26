@@ -42,7 +42,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // 1. Create Store
         Store store = new Store();
-        store.setBrand("CDZ Retail Store");
+        store.setBrand("SDR Retail Store");
         store.setDescription("Your one-stop shop for everything.");
         store.setStoreType("Retail");
         store.setStatus(StoreStatus.ACTIVE);
@@ -57,8 +57,8 @@ public class DataSeeder implements CommandLineRunner {
 
         // 2. Create Owner User
         User owner = new User();
-        owner.setFullName("Charith De Mel");
-        owner.setEmail("charith.ddm@gmail.com"); // Matches screenshot
+        owner.setFullName("Sanjula SSD");
+        owner.setEmail("sanjula.ssd@gmail.com"); // Matches screenshot
         owner.setPassword(passwordEncoder.encode("password"));
         owner.setRole(UserRole.ROLE_OWNER);
         owner.setPhone("+1234567890");
@@ -72,7 +72,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // 3. Create Categories
         List<Category> categories = new ArrayList<>();
-        String[] catNames = { "Electronics", "Clothing", "Home & Garden", "Books", "Toys" };
+        String[] catNames = { "Electronics", "Clothing", "Home & Garden", "Books", "Toys", "Sports", "Automotive", "Beauty", "Health", "Grocery", "Jewelry", "Furniture" };
         for (String catName : catNames) {
             Category category = new Category();
             category.setName(catName);
@@ -85,7 +85,7 @@ public class DataSeeder implements CommandLineRunner {
         String[] prodNames = { "Smartphone", "Laptop", "T-Shirt", "Jeans", "Sofa", "Desk", "Novel", "Action Figure" };
         Random random = new Random();
 
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0; i < 140; i++) {
             Product product = new Product();
             product.setName(prodNames[random.nextInt(prodNames.length)] + " " + (i + 1));
             product.setDescription("High quality product.");
@@ -111,7 +111,7 @@ public class DataSeeder implements CommandLineRunner {
 
         // 5. Create Customers
         List<Customer> customers = new ArrayList<>();
-        String[] customerNames = { "John Doe", "Jane Smith", "Alice Johnson", "Bob Brown", "Charlie Davis" };
+        String[] customerNames = { "John Doe", "Jane Smith", "Alice Johnson", "Bob Brown", "Charlie Davis", "Frank Miller", "Grace Lee", "Hank Green" };
         for (String name : customerNames) {
             Customer customer = new Customer();
             customer.setFullName(name);
@@ -122,7 +122,7 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         // 6. Create Orders (Past 30 days)
-        for (int i = 0; i < 50; i++) {
+        for (int i = 0; i < 75; i++) {
             Order order = new Order();
             Customer customer = customers.get(random.nextInt(customers.size()));
             order.setCustomer(customer);
